@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rhythm Flow</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="bg"></canvas>
+
+    <div class="game-wrap">
+        <canvas id="game" width="600" height="800"></canvas>
+
+        <div class="hud">
+            <div class="hud-top">
+                <div class="score-block">
+                    <div class="label">SCORE</div>
+                    <div class="value" id="score">0</div>
+                </div>
+
+                <div class="lives-block">
+                    <div class="label">LIVES</div>
+                    <div class="hearts" id="hearts">
+                        <span class="heart">&#9829;</span>
+                        <span class="heart">&#9829;</span>
+                        <span class="heart">&#9829;</span>
+                    </div>
+                </div>
+
+                <div class="combo-block">
+                    <div class="label">COMBO</div>
+                    <div class="value" id="combo">0<span class="x">x</span></div>
+                </div>
+            </div>
+
+            <div class="mode-row">
+                <button class="pause-btn" id="pauseBtn" title="Pause (P)">&#10074;&#10074;</button>
+                <div class="mode-block" id="modeLabel">MODE: NORMAL</div>
+                <div class="diff-tag" id="diffTag">NORMAL</div>
+            </div>
+
+            <div class="fever-bar">
+                <div class="fever-fill" id="feverFill"></div>
+                <div class="fever-label">FEVER</div>
+            </div>
+
+            <div class="perks">
+                <div class="perk" data-perk="shield" title="Shield: blocks one bomb">
+                    <div class="perk-icon">&#128737;</div>
+                    <div class="perk-name">SHIELD</div>
+                    <div class="perk-state" id="perkShield">1</div>
+                </div>
+                <div class="perk" data-perk="magnet" title="Magnet: wider hit window">
+                    <div class="perk-icon">&#129522;</div>
+                    <div class="perk-name">MAGNET</div>
+                    <div class="perk-state">ON</div>
+                </div>
+                <div class="perk" data-perk="combo" title="Combo Booster: x1.5 score when full">
+                    <div class="perk-icon">&#9889;</div>
+                    <div class="perk-name">BOOSTER</div>
+                    <div class="perk-gauge"><div class="perk-gauge-fill" id="perkBoosterFill"></div></div>
+                </div>
+            </div>
+
+            <div class="keys-hint">
+                <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> &nbsp;/&nbsp; <kbd>&larr;</kbd> <kbd>&darr;</kbd> <kbd>&rarr;</kbd> &nbsp;/&nbsp; <kbd>Click</kbd>
+            </div>
+        </div>
+
+        <!-- START SCREEN -->
+        <div class="overlay" id="startOverlay">
+            <div class="overlay-box">
+                <h1 class="title">RHYTHM <span>FLOW</span></h1>
+                <p class="subtitle">CYBER-RAIN &middot; THREE LANES &middot; FEVER MODE</p>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <span class="legend-icon icon-normal"></span>
+                        <span><b>BLUE</b> &mdash; tap on beat</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-icon icon-bomb">&#9888;</span>
+                        <span><b>RED BOMB</b> &mdash; do NOT tap, let it pass</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-icon icon-slow">&#10052;</span>
+                        <span><b>GREEN</b> &mdash; tap to slow time (3s)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-icon icon-double">&#9670;</span>
+                        <span><b>GOLD PAIR</b> &mdash; tap both lanes together</span>
+                    </div>
+                </div>
+
+                <div class="difficulty">
+                    <div class="label small-label">DIFFICULTY</div>
+                    <div class="diff-buttons">
+                        <button class="diff-btn" data-diff="easy">EASY</button>
+                        <button class="diff-btn selected" data-diff="normal">NORMAL</button>
+                        <button class="diff-btn" data-diff="hard">HARD</button>
+                    </div>
+                </div>
+
+                <div class="highscore">HIGH SCORE: <span id="hsValue">0</span></div>
+
+                <button id="startBtn" class="start-btn">START</button>
+
+                <div class="footer-hint">P &mdash; pause &nbsp;&middot;&nbsp; R &mdash; restart</div>
+            </div>
+        </div>
+
+        <!-- PAUSE SCREEN -->
+        <div class="overlay hidden" id="pauseOverlay">
+            <div class="overlay-box small">
+                <h2 class="title-sm">PAUSED</h2>
+                <button id="resumeBtn" class="start-btn">RESUME</button>
+                <button id="quitBtn" class="ghost-btn">END RUN</button>
+            </div>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="overlay hidden" id="gameOverOverlay">
+            <div class="overlay-box">
+                <h2 class="title-sm">GAME <span>OVER</span></h2>
+
+                <div class="results">
+                    <div class="result-row">
+                        <span class="result-label">SCORE</span>
+                        <span class="result-value" id="finalScore">0</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">MAX COMBO</span>
+                        <span class="result-value" id="finalCombo">0</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">ACCURACY</span>
+                        <span class="result-value" id="finalAcc">0%</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">PERFECT HITS</span>
+                        <span class="result-value" id="finalPerfect">0</span>
+                    </div>
+                </div>
+
+                <div class="new-hs hidden" id="newHighScore">&#11088; NEW HIGH SCORE!</div>
+
+                <button id="restartBtn" class="start-btn">RESTART</button>
+                <button id="menuBtn" class="ghost-btn">MAIN MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
